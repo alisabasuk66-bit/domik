@@ -1456,13 +1456,13 @@ const U = 1.8, SL0 = -6.3, SL1 = -12.3, TZ = -3.6;
 function sstep(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
 function berm(x) { return x < -12.9 ? 0 : x < -11.5 ? sstep((x + 12.9) / 1.4) : x < -7.3 ? 1 : x < -6.2 ? 1 - sstep((x + 7.3) / 1.1) : 0; }
 function hgtW(x, z) { const c = Math.cos(PHI), sn = Math.sin(PHI); return hgt(x * c - z * sn, x * sn + z * c); }
-function hgt(x, z) { return U * sstep((SL0 - x) / (SL0 - SL1)) + 1.2 * Math.exp(-Math.pow((z - TZ) / 1.45, 2)) * berm(x); }
+function hgt(x, z) { return U * sstep((SL0 - x) / (SL0 - SL1)); }
 { const geo = new T.PlaneGeometry(110, 80, 260, 170); geo.rotateX(-Math.PI / 2); geo.translate(-12, 0, 0);
   const p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, hgtW(x, z)); uv.setXY(i, x / 6, z / 6); }
   geo.computeVertexNormals(); const g = new T.Mesh(geo, mat.grass); g.receiveShadow = true; S.add(g);
   texGrass.repeat.set(1, 1);
-  const m1 = add(new T.Mesh(new T.CircleGeometry(5.6, 64), mat.mulch)); m1.rotation.x = -Math.PI / 2; m1.position.set(0.6, 0.012, 0.4); m1.castShadow = false;
+  const m1 = add(new T.Mesh(new T.CircleGeometry(5.6, 64), mat.mulch)); m1.rotation.x = -Math.PI / 2; m1.scale.set(1.45, 1.3, 1); m1.position.set(-1.6, 0.012, 1.2); m1.castShadow = false;
   // верхняя зона: резиновая крошка + песок
   const cr = new T.Mesh(new T.PlaneGeometry(8.6, 17), mat.crumb); cr.rotation.x = -Math.PI / 2; cr.position.set(-17.4, U + 0.015, 0);
   const cr2 = new T.Mesh(new T.PlaneGeometry(13, 7), mat.crumb); cr2.rotation.x = -Math.PI / 2; cr2.position.set(0.8, 0.016, -19.2); cr2.receiveShadow = true; S.add(cr2); cr.receiveShadow = true; SR.add(cr);
@@ -1889,7 +1889,6 @@ const inL2 = new T.PointLight(0xffe0b8, 0.35, 3, 2); inL2.position.set(0.2, LOFT
   [[z0 + run * 0.55, yT - dy * 0.55], [zE + flat * 0.6, yE]].forEach(([z, y]) => { const g0 = hgtW(-z, xc);
     [-1, 1].forEach(sd => box(0.08, y - g0, 0.08, mat.frame, xc + sd * (bw + 0.05), (y + g0) / 2 - 0.02, z));
     box(w + 0.2, 0.06, 0.08, mat.frame, xc, y - 0.07, z); });
-  const pad = new T.Mesh(new T.CircleGeometry(0.95, 40), mat.mulch); pad.rotation.x = -Math.PI / 2; pad.position.set(xc, yG + 0.02, zE + flat + 0.35); pad.receiveShadow = true; root.add(pad);
 }
 // ---------- качели под консолью и гамак под домиком
 { const x = -0.7, z = POSTS_Z[1] + 0.35, top = GIR_TOP;
@@ -2087,7 +2086,7 @@ function pl(p, i, d, parent) { const l = new T.PointLight(0xffc37a, i, d, 2); l.
   pl([-0.15, H + 1.6, PZ0 - 0.5], 0.5, 3);
   pl([HCX, H + 1.6, HCZ + 0.3], 0.0, 4).userData.inside = true;
   // окна основного дома и фонари вдоль спуска
-  [[-6.3, -1.8], [-9.5, -2.0], [-12.8, -1.6], [-13.4, 3.6], [-19.5, 4.2], [-19.5, -2.4]].forEach(([x, z]) => { const y = hgt(x, z);
+  [[-12.8, -1.6], [-13.4, 3.6], [-19.5, 4.2], [-19.5, -2.4]].forEach(([x, z]) => { const y = hgt(x, z);
     const p = cyl(0.04, 0.05, 0.7, mat.black, x, y + 0.35, z, 10, SR); const c = cyl(0.07, 0.07, 0.05, mat.glow, x, y + 0.72, z, 12, SR); c.castShadow = false;
     glowAt([x, y + 0.72, z], 0.5); pl([x, y + 0.9, z], 0.7, 3.5, NL); });
   pl([-21.5, TY + 2.4, 6.8], 0.8, 4, NL); glowAt([-21.5, TY + 2.45, 6.8], 0.45);
